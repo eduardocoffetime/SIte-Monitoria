@@ -3,12 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="assets/cadastro.css">
+    <link rel="stylesheet" href="assets/monitoria.css">
+    <link rel="stylesheet" href="assets/aluno.css">
     <title>Monitora+ | Home</title>
-    <a href="guia.html" class="btn-home-img">
-    <img src="img\home.png" alt="Home">
-    </a>
 </head>
-
 <body>
-    
+    <a href="guia.html" class="btn-home-img">
+        <img src="img/home.png" alt="Home">
+    </a>
+
+    <main class="pagina-monitoria">
+        <header class="topo">
+            <a class="marca" href="Aluno.html">
+                <span class="marca-simbolo">M+</span>
+                <span>Monitora<span class="marca-destaque">+</span></span>
+            </a>
+            <span class="perfil-label">Área do estudante</span>
+        </header>
+
+        <section class="intro">
+            <div>
+                <span class="sobretitulo" id="dataHoje"></span>
+                <h1>Olá, estudante</h1>
+                <p>Veja quem está atendendo hoje ou escolha uma matéria para pedir ajuda.</p>
+            </div>
+        </section>
+
+        <section class="grupo-materias" aria-labelledby="tituloHoje">
+            <div class="grupo-cabecalho">
+                <div>
+                    <h2 id="tituloHoje">Monitores atendendo hoje</h2>
+                </div>
+                <span class="grupo-contagem" id="contagemHoje"></span>
+            </div>
+            <div class="grade-hoje" id="listaHoje"></div>
+        </section>
+
+        <section class="grupo-materias grupo-comuns" aria-labelledby="tituloAtalhos">
+            <div class="grupo-cabecalho">
+                <div>
+                    <h2 id="tituloAtalhos">Para onde você quer ir?</h2>
+                </div>
+            </div>
+            <div class="atalhos">
+                <article class="materia-card">
+                    <span class="materia-tag tag-tecnica">Matérias</span>
+                    <h3>Escolher uma matéria</h3>
+                    <p>Navegue pelas matérias técnicas e comuns e encontre o monitor certo.</p>
+                    <a class="link-monitores" href="monitoria.html">Ver matérias <span aria-hidden="true">&#8599;</span></a>
+                </article>
+                <article class="materia-card">
+                    <span class="materia-tag tag-comum">Monitores</span>
+                    <h3>Ver todos os monitores</h3>
+                    <p id="textoMonitores">Consulte nome, contato e horários de atendimento.</p>
+                    <a class="link-monitores" href="listagemMonitor.html">Ver monitores <span aria-hidden="true">&#8599;</span></a>
+                </article>
+                <article class="materia-card">
+                    <span class="materia-tag tag-tecnica">Disciplinas</span>
+                    <h3>Buscar uma disciplina</h3>
+                    <p id="textoDisciplinas">Pesquise por nome, descrição ou área.</p>
+                    <a class="link-monitores" href="listagemDisciplina.html">Ver disciplinas <span aria-hidden="true">&#8599;</span></a>
+                </article>
+            </div>
+        </section>
+
+        <footer class="rodape">Monitora+ <span>·</span> Aprender em conjunto</footer>
+    </main>
+
+    <script src="assets/catalogo.js"></script>
+    <script>
+        (function () {
+            MonitoraCatalogo.prepararDemonstracao();
+
+            const agora = new Date();
+            const nomesDias = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            const diaHoje = nomesDias[agora.getDay()];
+
+            function normalizar(texto) {
+                return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            }
+
+            function nomeRelacao(valor) {
+                if (typeof valor === 'string') return valor;
+                return (valor && (valor.nome || valor.descricao)) || '';
+            }
+
+            // Aceita atendimento como texto ("Segunda-feira: 09:00 às 12:00; ...") ou lista de {dia, inicio, fim}
+            function horariosDeHoje(monitor) {
+                const chaveHoje = normalizar(diaHoje).split('-')[0];
+                let blocos = [];
+
+                if (Array.isArray(monitor.atendimento)) {
+                    blocos = monitor.atendimento.map((h) => ({
+                        dia: h.dia,
+                        texto: `${h.inicio} às ${h.fim}`
+                    }));
+                } else if (monitor.atendimento) {
+                    blocos = String(monitor.atendimento).split(';').map((parte) => {
+                        const i = parte.indexOf(':');
+                        return i === -1
+                            ? { dia: parte, texto: '' }
+                            : { dia: parte.slice(0, i), texto: parte.slice(i + 1).trim() };
+                    });
+                }
+
+                return blocos
+                    .filter((b) => normalizar(b.dia).trim().startsWith(chaveHoje))
+                    .map((b) => b.texto)
+                    .filter(Boolean);
+            }
+
+            // Data
+            document.getElementById('dataHoje').textContent = agora.toLocaleDateString('pt-BR', {
+                weekday: 'long', day: 'numeric', month: 'long'
+            });
+
+            const monitores = MonitoraCatalogo.ler('monitores');
+            const disciplinas = MonitoraCatalogo.ler('disciplinas');
+
+            // Textos dos atalhos com os números reais
+            const emails = new Set(monitores.map((m) => normalizar(m.email || m.nome)));
+            document.getElementById('textoMonitores').textContent =
+                `${emails.size} ${emails.size === 1 ? 'monitor cadastrado' : 'monitores cadastrados'}. Consulte contato e horários.`;
+            document.getElementById('textoDisciplinas').textContent =
+                `${disciplinas.length} ${disciplinas.length === 1 ? 'disciplina disponível' : 'disciplinas disponíveis'}. Pesquise por nome ou área.`;
+
+            // Monitores de hoje
+            const hoje = [];
+            monitores.forEach((monitor) => {
+                const horarios = horariosDeHoje(monitor);
+                if (horarios.length) hoje.push({ monitor, horarios });
+            });
+            hoje.sort((a, b) => a.horarios[0].localeCompare(b.horarios[0]));
+
+            const lista = document.getElementById('listaHoje');
+            const contagem = document.getElementById('contagemHoje');
+            contagem.textContent = `${diaHoje} · ${hoje.length} ${hoje.length === 1 ? 'monitor' : 'monitores'}`;
+
+            if (!hoje.length) {
+                const vazio = document.createElement('p');
+                vazio.className = 'estado-vazio';
+                vazio.append('Nenhum monitor atende hoje. Confira os outros dias em ');
+                const link = document.createElement('a');
+                link.href = 'listagemMonitor.html';
+                link.textContent = 'todos os monitores';
+                vazio.append(link, '.');
+                lista.replaceWith(vazio);
+                return;
+            }
+
+            hoje.forEach(({ monitor, horarios }) => {
+                const nomeDisciplina = nomeRelacao(monitor.disciplina) || monitor.disciplinaNome || monitor.materia || '';
+                const disciplina = disciplinas.find((d) =>
+                    String(d.id) === String(monitor.disciplinaId)
+                    || normalizar(d.nome) === normalizar(nomeDisciplina));
+
+                const card = document.createElement('article');
+                card.className = 'materia-card';
+
+                const tag = document.createElement('span');
+                tag.className = 'materia-tag tag-tecnica';
+                tag.textContent = nomeDisciplina || 'Disciplina';
+
+                const nome = document.createElement('h3');
+                nome.className = 'monitor-nome';
+                nome.textContent = monitor.nome || 'Monitor';
+
+                const horario = document.createElement('p');
+                horario.className = 'horario';
+                horario.textContent = horarios.join(' e ');
+
+                const acao = document.createElement('a');
+                acao.className = 'link-monitores';
+                acao.href = disciplina
+                    ? `listagemDisciplina.html?id=${encodeURIComponent(disciplina.id)}`
+                    : 'listagemMonitor.html';
+                acao.append('Ver detalhes ');
+                const seta = document.createElement('span');
+                seta.setAttribute('aria-hidden', 'true');
+                seta.innerHTML = '&#8599;';
+                acao.appendChild(seta);
+
+                card.append(tag, nome, horario, acao);
+                lista.appendChild(card);
+            });
+        })();
+    </script>
+</body>
+</html>

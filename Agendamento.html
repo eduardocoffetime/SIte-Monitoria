@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/monitoria.css">
+    <link rel="stylesheet" href="assets/agendamento.css">
+    <title>Monitora+ | Agendamento</title>
+</head>
+<body>
+    <a href="guia.html" class="btn-home-img">
+        <img src="img/home.png" alt="Home">
+    </a>
+
+    <main class="pagina-monitoria">
+        <header class="topo">
+            <a class="marca" href="Aluno.html">
+                <span class="marca-simbolo">M+</span>
+                <span>Monitora<span class="marca-destaque">+</span></span>
+            </a>
+            <a class="link-topo" href="Aluno.html">Voltar para a home</a>
+        </header>
+
+        <section class="intro">
+            <div>
+                <span class="sobretitulo">Agendamento</span>
+                <h1>Agende uma monitoria</h1>
+                <p>Escolha a disciplina, o monitor e um horário livre.</p>
+            </div>
+        </section>
+
+        <div class="agendamento-layout">
+            <form class="grupo-materias" id="formAgendamento" novalidate>
+                <section class="passo">
+                    <h2 class="passo-titulo"><span class="passo-numero">1</span> Disciplina</h2>
+                    <label class="rotulo" for="disciplina">Sobre qual disciplina você tem dúvida?</label>
+                    <select id="disciplina" class="controle" required></select>
+                </section>
+
+                <section class="passo">
+                    <h2 class="passo-titulo"><span class="passo-numero">2</span> Monitor</h2>
+                    <div class="lista-monitores" id="listaMonitores" role="radiogroup" aria-label="Monitores da disciplina"></div>
+                </section>
+
+                <section class="passo">
+                    <h2 class="passo-titulo"><span class="passo-numero">3</span> Horário</h2>
+                    <div id="listaHorarios"></div>
+                </section>
+
+                <section class="passo">
+                    <h2 class="passo-titulo"><span class="passo-numero">4</span> Seus dados</h2>
+                    <div class="campos-duplos">
+                        <div>
+                            <label class="rotulo" for="nomeAluno">Nome</label>
+                            <input class="controle" id="nomeAluno" type="text" minlength="3" maxlength="60" autocomplete="name" placeholder="Seu nome completo" required>
+                        </div>
+                        <div>
+                            <label class="rotulo" for="emailAluno">Email</label>
+                            <input class="controle" id="emailAluno" type="email" maxlength="150" autocomplete="email" placeholder="seu@email.com" required>
+                        </div>
+                    </div>
+                    <label class="rotulo" for="duvida">Qual é a sua dúvida? (opcional)</label>
+                    <textarea class="controle" id="duvida" rows="3" maxlength="300" placeholder="Ex.: não entendi como funciona o JOIN"></textarea>
+
+                    <p class="resumo" id="resumo" role="status">Escolha um horário para ver o resumo.</p>
+                    <p class="erro-form" id="erroForm" role="alert" hidden></p>
+                    <button type="submit" class="botao-confirmar botao-agendar">Confirmar agendamento</button>
+                </section>
+            </form>
+
+            <aside class="grupo-materias painel-lateral" aria-labelledby="tituloMeus">
+                <div class="grupo-cabecalho">
+                    <h2 id="tituloMeus">Meus agendamentos</h2>
+                    <span class="grupo-contagem" id="contagemMeus"></span>
+                </div>
+                <div id="listaMeus"></div>
+            </aside>
+        </div>
+
+        <footer class="rodape">Monitora+ <span>·</span> Aprender em conjunto</footer>
+    </main>
+
+    <div class="notificacao" id="notificacao" role="status"></div>
+
+    <script src="assets/catalogo.js"></script>
+    <script src="assets/agendamento.js"></script>
+</body>
+</html>
